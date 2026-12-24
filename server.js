@@ -1,172 +1,93 @@
-const express = require("express");
+
+const express = require('express');
+const path = require('path');
+
 const app = express();
 
-const PORT = 3000;
+app.use(express.urlencoded({ extended: true }));
 
-// Navigation links
-function navigation() {
-    return `
-        <nav>
-            <a href="/">Home</a>
-            <a href="/menu">Menu</a>
-            <a href="/orders">Orders</a>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
-        </nav>
-    `;
-}
+// Open contact form
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
-// HTML template
-function page(title, content) {
-    return `
-    <!DOCTYPE html>
+// Receive POST request
+app.post('/submit', (req, res) => {
+
+    const {
+        firstName,
+        lastName,
+        streetAddress,
+        city,
+        postcode,
+        telephone,
+        mobile,
+        email
+    } = req.body;
+
+    const escapeHTML = (value) =>
+        String(value || '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[char]);
+
+    res.send(`
     <html>
     <head>
-        <title>${title}</title>
+        <title>Success</title>
         <style>
             body {
-                font-family: Arial, sans-serif;
-                background-color: #f4f4f4;
-                margin: 0;
-                text-align: center;
-            }
-
-            header {
-                background-color: #8B0000;
-                color: white;
-                padding: 25px;
-            }
-
-            nav {
-                background-color: #333;
-                padding: 15px;
-            }
-
-            nav a {
-                color: white;
-                text-decoration: none;
-                margin: 15px;
-                font-size: 18px;
-            }
-
-            nav a:hover {
-                color: orange;
-            }
-
-            main {
-                background-color: white;
-                margin: 30px auto;
+                font-family: Arial;
+                background: #f2f2f2;
                 padding: 30px;
-                width: 80%;
+            }
+
+            .container {
+                background: white;
+                max-width: 550px;
+                margin: auto;
+                padding: 25px;
                 border-radius: 10px;
             }
 
-            footer {
-                background-color: #333;
-                color: white;
-                padding: 15px;
+            h1 { color: green; }
+
+            p {
+                padding: 8px;
+                border-bottom: 1px solid #ddd;
             }
         </style>
     </head>
 
     <body>
-        <header>
-            <h1>Delicious Restaurant</h1>
-            <p>Fresh Food, Great Taste!</p>
-        </header>
+        <div class="container">
 
-        ${navigation()}
+            <h1>Success!</h1>
 
-        <main>
-            ${content}
-        </main>
+            <h2>Your contact details have been submitted successfully!</h2>
 
-        <footer>
-            <p>Copyright 2026 Delicious Restaurant</p>
-        </footer>
+            <h3>Submitted Information:</h3>
+
+            <p><b>First Name:</b> ${escapeHTML(firstName)}</p>
+            <p><b>Last Name:</b> ${escapeHTML(lastName)}</p>
+            <p><b>Street Address:</b> ${escapeHTML(streetAddress)}</p>
+            <p><b>Town/City:</b> ${escapeHTML(city)}</p>
+            <p><b>Postcode:</b> ${escapeHTML(postcode)}</p>
+            <p><b>Telephone:</b> ${escapeHTML(telephone)}</p>
+            <p><b>Mobile:</b> ${escapeHTML(mobile)}</p>
+            <p><b>Email:</b> ${escapeHTML(email)}</p>
+
+            <a href="/">Back to Contact Form</a>
+
+        </div>
     </body>
     </html>
-    `;
-}
-
-// 1. HOME PAGE
-app.get("/", (req, res) => {
-    res.send(page("Home Page", `
-        <h2>Welcome to Delicious Restaurant</h2>
-        <p>Welcome to our restaurant!</p>
-        <p>We serve delicious and fresh meals every day.</p>
-        <p>Enjoy the best food and excellent customer service.</p>
-    `));
+    `);
 });
 
-// 2. MENU PAGE
-app.get("/menu", (req, res) => {
-    res.send(page("Menu Page", `
-        <h2>Our Menu</h2>
-        <h3>Available Meals and Prices</h3>
-
-        <p>Chicken Burger - $5</p>
-        <p>Pizza - $8</p>
-        <p>Spaghetti - $6</p>
-        <p>Grilled Chicken - $10</p>
-        <p>Rice and Meat - $7</p>
-        <p>Fresh Juice - $3</p>
-    `));
-});
-
-// 3. ORDERS PAGE
-app.get("/orders", (req, res) => {
-    res.send(page("Orders Page", `
-        <h2>Restaurant Orders</h2>
-        <p>Customers can place orders by visiting our restaurant.</p>
-        <p>You can order your favorite meals from our menu.</p>
-        <p>We provide fast and friendly service.</p>
-        <h3>Order Process</h3>
-        <p>1. Choose your meal.</p>
-        <p>2. Place your order.</p>
-        <p>3. Wait for your delicious food.</p>
-    `));
-});
-
-// 4. ABOUT PAGE
-app.get("/about", (req, res) => {
-    res.send(page("About Page", `
-        <h2>About Our Restaurant</h2>
-        <p>Delicious Restaurant was established to provide
-        high-quality food to our customers.</p>
-
-        <p>Our restaurant offers fresh meals,
-        friendly services, and a comfortable environment.</p>
-
-        <h3>Our Mission</h3>
-        <p>To provide delicious food and excellent service.</p>
-    `));
-});
-
-// 5. CONTACT PAGE
-app.get("/contact", (req, res) => {
-    res.send(page("Contact Page", `
-        <h2>Contact Us</h2>
-
-        <p>Phone: +252 90 5331511</p>
-        <p>Email: crixmandaahir110@gmail.com</p>
-        <p>Location: Galdogob</p>
-
-        <h3>We Are Happy to Hear From You!</h3>
-        <p>Contact us for more information about our restaurant.</p>
-    `));
-});
-
-// Handle unknown routes
-app.use((req, res) => {
-    res.status(404).send(page("404 Not Found", `
-        <h2>404 - Page Not Found</h2>
-        <p>The requested page does not exist.</p>
-        <a href="/">Return to Home Page</a>
-    `));
-});
-
-// Start server
-app.listen(PORT, () => {
-    console.log("Restaurant server running at http://localhost:3000");
+app.listen(3000, () => {
+    console.log('Server running at http://localhost:3000');
 });
